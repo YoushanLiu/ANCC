@@ -61,8 +61,9 @@ nprocs = multiprocessing.cpu_count()
 
 ###########################################################
 def count_station_num(files_list):
-	strs = files_list
-	for i in range(len(files_list)):
+	nsta = len(files_lists)
+	strs = [None] * nsta
+	for i in range(0,nsta):
 		try:
 			strs[i] = files_list[i].split('/')[-1].split('.')[-3]
 		except:
