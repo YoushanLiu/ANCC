@@ -244,6 +244,16 @@ t = tf
 
 
 
+! Correct fractional time
+if (abs(frac) > 0.01*dt) then
+   call correct_fractional_time(npts, npow_costaper, f1, f2, f3, f4, dt, frac, seis_data)
+   if (is_verbose) then
+      write(*,"(A)") trim(adjustl(sacname))//' fractional time correction and bandpass filtering is done ... '
+      call flush(6)
+   end if
+end if
+
+
 
 ! ***************************************************************
 ! Change the SAC header to make sure b=0
@@ -255,16 +265,6 @@ shd%nzsec = nzsec
 shd%nzmsec = int(sec-nzsec*1000.0)
 shd%b = 0.0
 shd%user9 = sngl(frac)
-
-
-! Correct fractional time
-if (abs(frac) > 0.01*dt) then
-   call correct_fractional_time(npts, npow_costaper, f1, f2, f3, f4, dt, frac, seis_data)
-   if (is_verbose) then
-      write(*,"(A)") trim(adjustl(sacname))//' fractional time correction and bandpass filtering is done ... '
-      call flush(6)
-   end if
-end if
 
 
 
@@ -367,8 +367,8 @@ sf(nq+1:nfft) = czero
 
 
 ! Correct the ends
-sf(1) = 0.50*sf(1)
-sf(nq) = 0.5*sf(nq)
+sf(1) = 0.707106781186548*sf(1)
+sf(nq) = 0.707106781186548*sf(nq)
 
 
 ! ***************************************************************
@@ -684,12 +684,11 @@ dt = nint(shd%delta*1e6)*1.d-6
 if (is_onebit) then
 
    ! Apply one-bit normalization.
-   !where (seis_data > 0.0)
-   !   seis_data = +1.0
-   !else where (seis_data < 0.0)
-   !   seis_data = -1.0
-   !end where
-   seis_data = sign(1.0, seis_data)
+   where (seis_data > 0.0)
+      seis_data = +1.0
+   else where (seis_data < 0.0)
+      seis_data = -1.0
+   end where
 
    if (is_verbose) then
       write(*,*) trim(adjustl(sacname))//' one-bit normalization is done ... '
@@ -852,8 +851,8 @@ sf(nq+1:nfft) = czero
 
 
 ! Correct the ends
-sf(1) = 0.50*sf(1)
-sf(nq) = 0.5*sf(nq)
+sf(1) = 0.707106781186548*sf(1)
+sf(nq) = 0.707106781186548*sf(nq)
 
 
 
@@ -1232,6 +1231,7 @@ call sfftw_execute_dft(fwd, ctrf, ctrf)
 
 ctrb(1) = ctrf(1)
 ctrb(2:nq) = 2.0*ctrf(2:nq)
+ctrb(nq+1) = ctrf(nq+1)
 ctrb(nq+2:n) = czero
 
 call sfftw_execute(bwd, ctrb, ctrb)
